@@ -1,0 +1,83 @@
+/* ============================================
+   语镜 (LinguaLens) —— 全局公共样式
+   兼容 vivo 快应用 CSS 引擎
+   ============================================ */
+
+/* 注意：快应用 CSS 引擎不支持：
+   - CSS 变量 (var--)
+   - :root 伪类
+   - backdrop-filter / box-shadow / text-shadow
+   - rgba() 背景色（仅支持 #RRGGBB 格式）
+   - animation 属性
+   - cursor / outline / user-select
+   - 伪类选择器 (::before, ::after, :hover, :active)
+   - 组合类选择器 (.a.b)
+   - gap 属性
+   - border: none（需用 border-width: 0）
+   - overflow-y（仅支持 overflow）
+   - !important
+   - 通用选择器 *
+   - line-height 无单位值
+*/
+
+/* 全局重置 */
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #1a1a2e;
+  color: #FFFFFF;
+  overflow: hidden;
+}
+
+/* 渐变背景 */
+.gradient-bg {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+
+/* 毛玻璃卡片（兼容方案：半透明背景色 + 圆角） */
+.glass-card {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.25);
+  border-radius: 24px;
+}
+
+/* 按钮基础 */
+.btn-base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-width: 0;
+  border-radius: 50%;
+}
+
+/* 注意：快应用不支持 CSS animation 和 transition
+   动画效果需通过 JS Animation API 或帧动画实现 */
+
+/* 骨架屏效果：不支持 animation，使用纯色替代 */
+.skeleton {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+}
+
+/* 工具类 */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}

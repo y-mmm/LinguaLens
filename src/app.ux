@@ -1,0 +1,18 @@
+<template>
+  <script src=""></script>
+</template>
+
+<script>
+  export default {
+    onCreate() {
+      console.log('应用已启动 —— 语镜 (LinguaLens) 万物次元绘本机')
+    },
+    onDestroy() {
+      console.log('应用已销毁')
+    }
+  }
+</script>
+
+<style>
+  @import './common/styles.css';
+</style>

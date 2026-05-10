@@ -1,0 +1,453 @@
+/* ============================================
+   语镜 (LinguaLens) —— 主页面局部样式
+   兼容 vivo 快应用 CSS 引擎
+   
+   注意事项：
+   - 不使用组合类选择器（如 .a.b）
+   - 不使用 :root / :first-child / :last-child 伪类
+   - 不使用 box-shadow / text-shadow / backdrop-filter
+   - 不使用 CSS animation
+   - 使用 border-width 而非 border: none
+   - 使用单一 border-style 而非 border-top-style 等
+   - 使用 overflow: hidden 而非 overflow-y/overflow-x
+   - 不使用 gap（使用 margin 替代）
+   - 不使用 `!important`
+   ============================================ */
+
+/* ===== 页面容器 ===== */
+.page-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ===== 模式切换栏 ===== */
+.mode-selector {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-top: 48px;
+  margin-left: 32px;
+  margin-right: 32px;
+  padding: 8px;
+  height: 96px;
+  position: relative;
+  z-index: 10;
+}
+
+.mode-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: 20px;
+}
+
+.mode-tab-kids-active {
+  background: linear-gradient(135deg, #6C63FF 35%, #48C6EF 25%);
+  background-color: rgba(108, 99, 255, 0.35);
+}
+
+.mode-tab-youth-active {
+  background: linear-gradient(135deg, #FF6B9D 35%, #FFB347 25%);
+  background-color: rgba(255, 107, 157, 0.35);
+}
+
+.mode-icon {
+  font-size: 36px;
+}
+
+.mode-label {
+  font-size: 24px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-top: 4px;
+}
+
+.mode-sub-label {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.50);
+}
+
+.mode-divider {
+  width: 1px;
+  height: 48px;
+  background-color: rgba(255, 255, 255, 0.25);
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+/* ===== 内容区域 ===== */
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-left: 32px;
+  padding-right: 32px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  position: relative;
+}
+
+/* ===== A: 相机区域 ===== */
+.camera-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+}
+
+.camera-preview {
+  width: 100%;
+  height: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-placeholder {
+  width: 160px;
+  height: 160px;
+  border-radius: 40px;
+  opacity: 0.6;
+}
+
+.camera-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.hint-text {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* 快门按钮 */
+.shutter-wrapper {
+  margin-top: 40px;
+  margin-bottom: 48px;
+}
+
+.shutter-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.12);
+  border-width: 3px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shutter-inner {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shutter-btn-kids {
+  background: linear-gradient(135deg, #6C63FF 0%, #48C6EF 100%);
+}
+
+.shutter-btn-youth {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFB347 100%);
+}
+
+.shutter-icon {
+  font-size: 32px;
+}
+
+/* ===== B: 加载状态 ===== */
+.loading-area {
+  flex: 1;
+  width: 100%;
+}
+
+.loading-spinner {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border-width: 6px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.1);
+  margin-bottom: 32px;
+}
+
+.spinner-kids {
+  border-top-color: #6C63FF;
+}
+
+.spinner-youth {
+  border-top-color: #FF6B9D;
+}
+
+.loading-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+
+.loading-subtitle {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 40px;
+}
+
+.loading-progress-bar {
+  width: 600px;
+  height: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 12px;
+}
+
+.fill-kids {
+  background: linear-gradient(135deg, #6C63FF 0%, #48C6EF 100%);
+}
+
+.fill-youth {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FFB347 100%);
+}
+
+.loading-step {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.50);
+  margin-top: 24px;
+}
+
+/* ===== C: 结果展示 ===== */
+.result-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding-bottom: 32px;
+}
+
+/* 艺术图展示 */
+.artwork-container {
+  width: 100%;
+  height: 480px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.artwork-image {
+  width: 100%;
+  height: 100%;
+}
+
+.badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 20px;
+  padding-right: 20px;
+  border-radius: 20px;
+}
+
+.badge-kids {
+  background-color: rgba(108, 99, 255, 0.5);
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(108, 99, 255, 0.3);
+}
+
+.badge-youth {
+  background-color: rgba(255, 107, 157, 0.5);
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(255, 107, 157, 0.3);
+}
+
+.badge-text {
+  font-size: 20px;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* 对话气泡 */
+.dialogue-bubble {
+  width: 100%;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.dialogue-object {
+  font-size: 28px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+
+.dialogue-text {
+  font-size: 28px;
+  color: #FFFFFF;
+  line-height: 44px;
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+.dialogue-translation {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 38px;
+  margin-bottom: 20px;
+  border-width: 1px 0 0 0;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.25);
+  padding-top: 12px;
+}
+
+.audio-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-left: 32px;
+  padding-right: 32px;
+  border-radius: 40px;
+}
+
+.audio-icon {
+  font-size: 28px;
+  margin-right: 12px;
+}
+
+.audio-label {
+  font-size: 24px;
+  color: #FFFFFF;
+}
+
+/* 情境单词卡 */
+.word-card {
+  width: 100%;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.word-header {
+  margin-bottom: 20px;
+  border-width: 0 0 1px 0;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.25);
+  padding-bottom: 16px;
+}
+
+.word-title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.word-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.word-name {
+  font-size: 48px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.word-phonetic {
+  font-size: 28px;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 8px;
+  font-family: 'Courier New', monospace;
+}
+
+.word-translation {
+  font-size: 28px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.word-sentences {
+  display: flex;
+  flex-direction: column;
+}
+
+.sentence-item {
+  display: flex;
+  flex-direction: column;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-width: 1px 0 0 0;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.sentence-en {
+  font-size: 24px;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+  line-height: 36px;
+}
+
+.sentence-cn {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.50);
+}
+
+/* 底部操作栏 - 不用 gap，改用 margin */
+.action-bar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  border-radius: 20px;
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+/* 快应用不支持 :first-child / :last-child
+   使用统一 margin，靠父容器 justify-content 保证间距均匀 */

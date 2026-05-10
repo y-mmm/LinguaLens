@@ -1,0 +1,58 @@
+{
+  "package": "com.lingualens.app",
+  "name": "语镜",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "minPlatformVersion": 1050,
+  "icon": "/common/logo.png",
+  "features": [
+    {
+      "name": "system.media"
+    },
+    {
+      "name": "system.device"
+    },
+    {
+      "name": "system.file"
+    },
+    {
+      "name": "system.wallpaper"
+    },
+    {
+      "name": "system.vibrator"
+    },
+    {
+      "name": "system.audio"
+    }
+  ],
+  "permissions": [
+    {
+      "origin": "*"
+    }
+  ],
+  "config": {
+    "logLevel": "debug",
+    "designWidth": 750,
+    "debug": true
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": {
+        "component": "index"
+      }
+    }
+  },
+  "display": {
+    "titleBar": false,
+    "fullScreen": true
+  },
+  "packageInfo": {
+    "originType": "cmd",
+    "toolkit": "2.0.8",
+    "timeStamp": "2026-05-08T09:57:03.340Z",
+    "node": "v22.21.1",
+    "platform": "win32",
+    "arch": "x64"
+  }
+}

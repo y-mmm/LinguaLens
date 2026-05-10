@@ -1,0 +1,19 @@
+{
+  "name": "lingualens",
+  "version": "1.0.0",
+  "description": "语镜 (LinguaLens) —— 万物次元绘本机，AIGC 视觉语言启蒙助手",
+  "main": "src/app.ux",
+  "scripts": {
+    "dev": "hap run --watch",
+    "build": "hap build --release",
+    "release": "hap build --release && hap pack"
+  },
+  "dependencies": {
+    "@hap-toolkit/cli": "^1.0.0"
+  },
+  "author": "LinguaLens Team",
+  "license": "MIT",
+  "browserslist": [
+    "chrome 65"
+  ]
+}

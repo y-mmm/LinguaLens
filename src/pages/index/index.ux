@@ -1,0 +1,476 @@
+<template>
+  <!-- ============================================
+       语镜 (LinguaLens) —— 万物次元绘本机
+       主交互页面：模式切换 → 拍照 → AI处理 → 结果展示
+       ============================================ -->
+  <div class="page-container gradient-bg">
+
+    <!-- ======== 顶部：模式切换栏 ======== -->
+    <div class="mode-selector glass-card">
+      <div
+        class="mode-tab {{ currentMode === 'kids' ? 'mode-tab-kids-active' : '' }}"
+        onclick="switchMode('kids')"
+      >
+        <text class="mode-icon">🧙</text>
+        <text class="mode-label">魔法探险</text>
+        <text class="mode-sub-label">儿童版</text>
+      </div>
+      <div class="mode-divider"></div>
+      <div
+        class="mode-tab {{ currentMode === 'youth' ? 'mode-tab-youth-active' : '' }}"
+        onclick="switchMode('youth')"
+      >
+        <text class="mode-icon">🕶️</text>
+        <text class="mode-label">潮酷搭子</text>
+        <text class="mode-sub-label">青年版</text>
+      </div>
+    </div>
+
+    <!-- ======== 主内容区 ======== -->
+    <div class="content-area">
+
+      <!-- ====== A: 初始/拍照状态 ====== -->
+      <div class="camera-area" if="{{ screenState === 'camera' }}">
+        <!-- 相机预览占位 -->
+        <div class="camera-preview glass-card">
+          <image
+            class="preview-placeholder"
+            src="/common/logo.png"
+            onclick="takePhoto"
+          />
+          <div class="camera-hint">
+            <text class="hint-text">{{ currentMode === 'kids' ? '拍一拍，万物开口说话！' : '按下快门，开启你的次元之旅！' }}</text>
+          </div>
+        </div>
+
+        <!-- 快门按钮 -->
+        <div class="shutter-wrapper" onclick="takePhoto">
+          <div class="shutter-ring">
+            <div class="shutter-inner {{ currentMode === 'kids' ? 'shutter-btn-kids' : 'shutter-btn-youth' }}">
+              <text class="shutter-icon">📸</text>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== B: AI 处理加载状态 ====== -->
+      <div class="loading-area flex-center flex-col" if="{{ screenState === 'loading' }}">
+        <div class="loading-spinner {{ currentMode === 'kids' ? 'spinner-kids' : 'spinner-youth' }}"></div>
+        <text class="loading-title">正在施展维度魔法...</text>
+        <text class="loading-subtitle">AI 精灵正在认识你的世界</text>
+        <div class="loading-progress-bar glass-card">
+          <div
+            class="progress-fill {{ currentMode === 'kids' ? 'fill-kids' : 'fill-youth' }}"
+            style="width: {{ progressPercent }}%"
+          ></div>
+        </div>
+        <text class="loading-step">{{ loadingStepText }}</text>
+      </div>
+
+      <!-- ====== C: AI 结果展示 ====== -->
+      <div class="result-area" if="{{ screenState === 'result' }}">
+        <!-- 重绘艺术图 -->
+        <div class="artwork-container glass-card">
+          <image class="artwork-image" src="{{ resultData.redrawImageUrl }}" />
+          <!-- 模式徽章 -->
+          <div class="badge {{ currentMode === 'kids' ? 'badge-kids' : 'badge-youth' }}">
+            <text class="badge-text">{{ currentMode === 'kids' ? '✨ 魔法绘本' : '🔥 潮酷次元' }}</text>
+          </div>
+        </div>
+
+        <!-- 拟人化对话气泡 -->
+        <div class="dialogue-bubble glass-card">
+          <text class="dialogue-object">{{ resultData.objectName }}</text>
+          <text class="dialogue-text">"{{ resultData.dialogue }}"</text>
+          <text class="dialogue-translation">{{ resultData.translation }}</text>
+          <!-- 播放语音按钮 -->
+          <div class="audio-btn glass-card" onclick="playAudio">
+            <text class="audio-icon">{{ isPlaying ? '🔊' : '🔈' }}</text>
+            <text class="audio-label">{{ isPlaying ? '播放中...' : '点我听TA说话' }}</text>
+          </div>
+        </div>
+
+        <!-- 情境单词卡 -->
+        <div class="word-card glass-card">
+          <div class="word-header">
+            <text class="word-title">📖 情境单词卡</text>
+          </div>
+          <div class="word-body">
+            <text class="word-name">{{ resultData.learningContent.word }}</text>
+            <text class="word-phonetic">{{ resultData.learningContent.phonetic }}</text>
+            <text class="word-translation">{{ resultData.learningContent.wordTranslation }}</text>
+          </div>
+          <div class="word-sentences">
+            <div class="sentence-item" for="{{ resultData.learningContent.sentences }}">
+              <text class="sentence-en">{{ $item.en }}</text>
+              <text class="sentence-cn">{{ $item.cn }}</text>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="action-bar">
+          <div class="action-btn glass-card" onclick="saveToGallery">
+            <text class="action-icon">💾</text>
+            <text class="action-label">保存图鉴</text>
+          </div>
+          <div class="action-btn glass-card" onclick="setWallpaper">
+            <text class="action-icon">🖼️</text>
+            <text class="action-label">设为锁屏</text>
+          </div>
+          <div class="action-btn glass-card" onclick="resetToCamera">
+            <text class="action-icon">🔄</text>
+            <text class="action-label">再拍一张</text>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</template>
+
+<script>
+  import media from '@system.media'
+  import vibrator from '@system.vibrator'
+  import file from '@system.file'
+  import wallpaper from '@system.wallpaper'
+  import audio from '@system.audio'
+
+  export default {
+    private: {
+      // 屏幕状态: 'camera' | 'loading' | 'result'
+      screenState: 'camera',
+
+      // 当前模式: 'kids' | 'youth'
+      currentMode: 'kids',
+
+      // 加载进度 (0-100)
+      progressPercent: 0,
+
+      // 加载步骤文字
+      loadingStepText: '正在识别画面中的物体...',
+
+      // 加载步骤索引
+      loadingStepIndex: 0,
+
+      // 加载步骤列表
+      loadingSteps: [
+        '正在识别画面中的物体...',
+        'AI 精灵正在施展风格魔法...',
+        '正在编织双语故事...',
+        '即将完成，请准备好你的耳朵！'
+      ],
+
+      // 加载定时器
+      loadingTimer: null,
+      progressTimer: null,
+
+      // 是否正在播放语音
+      isPlaying: false,
+
+      // 语音播放器
+      audioPlayer: null,
+
+      // 当前拍摄的照片路径
+      currentPhotoPath: '',
+
+      // AI 返回结果数据
+      resultData: {
+        objectName: '',
+        redrawImageUrl: '',
+        dialogue: '',
+        translation: '',
+        learningContent: {
+          word: '',
+          phonetic: '',
+          wordTranslation: '',
+          sentences: []
+        },
+        audioClip: ''
+      }
+    },
+
+    /**
+     * 切换模式（儿童/青年）
+     */
+    switchMode(mode) {
+      this.currentMode = mode
+      vibrator.vibrate({ mode: 'short' })
+      console.log(`[LinguaLens] 模式切换到: ${mode === 'kids' ? '魔法探险' : '潮酷搭子'}`)
+    },
+
+    /**
+     * 拍摄照片
+     */
+    takePhoto() {
+      const self = this
+      vibrator.vibrate({ mode: 'medium' })
+
+      media.takePhoto({
+        success(data) {
+          console.log('[LinguaLens] 拍照成功')
+          self.currentPhotoPath = data.uri
+          self.startAIMagic()
+        },
+        fail(data, code) {
+          console.error(`[LinguaLens] 拍照失败: code=${code}, msg=${data}`)
+          // 如果没有摄像头权限，使用模拟数据演示
+          self.startAIMagic()
+        }
+      })
+    },
+
+    /**
+     * 启动 AI 魔法处理流程
+     */
+    startAIMagic() {
+      this.screenState = 'loading'
+      this.progressPercent = 0
+      this.loadingStepIndex = 0
+      this.loadingStepText = this.loadingSteps[0]
+
+      // 模拟进度条 - 实际项目中替换为 Coze API 回调
+      this.progressTimer = setInterval(() => {
+        let newProgress = this.progressPercent + Math.random() * 8
+        if (newProgress >= 100) {
+          newProgress = 100
+          this.clearLoadingTimers()
+          this.showResult()
+        }
+        this.progressPercent = Math.min(newProgress, 100)
+      }, 400)
+
+      // 模拟步骤切换
+      this.loadingTimer = setInterval(() => {
+        this.loadingStepIndex++
+        if (this.loadingStepIndex < this.loadingSteps.length) {
+          this.loadingStepText = this.loadingSteps[this.loadingStepIndex]
+        }
+      }, 2000)
+
+      // ============================================
+      // 🚀 实际集成时，在此处调用 Coze API：
+      //
+      // fetch('https://api.coze.cn/v1/workflow/run', {
+      //   method: 'POST',
+      //   headers: {
+      //     'Authorization': 'Bearer YOUR_COZE_API_TOKEN',
+      //     'Content-Type': 'application/json'
+      //   },
+      //   body: JSON.stringify({
+      //     image_input: this.currentPhotoPath,
+      //     user_profile: {
+      //       mode: this.currentMode,
+      //       language: 'en'
+      //     }
+      //   })
+      // })
+      // .then(res => res.json())
+      // .then(data => {
+      //   this.resultData = {
+      //     objectName: data.object_name,
+      //     redrawImageUrl: data.redraw_image_url,
+      //     dialogue: data.learning_content.dialogue,
+      //     translation: data.learning_content.translation,
+      //     learningContent: {
+      //       word: data.object_name,
+      //       phonetic: data.learning_content.phonetic,
+      //       wordTranslation: data.learning_content.translation,
+      //       sentences: [
+      //         { en: data.learning_content.dialogue, cn: data.learning_content.translation }
+      //       ]
+      //     },
+      //     audioClip: data.audio_clip
+      //   }
+      //   this.progressPercent = 100
+      //   this.clearLoadingTimers()
+      //   this.showResult()
+      // })
+      // .catch(err => {
+      //   console.error('[LinguaLens] API Error:', err)
+      // })
+      // ============================================
+    },
+
+    /**
+     * 显示 AI 处理结果（含模拟演示数据）
+     */
+    showResult() {
+      // 如果没有真实数据，填充模拟数据用于演示
+      if (!this.resultData.objectName) {
+        const demoData = this.currentMode === 'kids'
+          ? this.getKidsDemoData()
+          : this.getYouthDemoData()
+        this.resultData = demoData
+      }
+
+      this.screenState = 'result'
+      vibrator.vibrate({ mode: 'long' })
+    },
+
+    /**
+     * 清除加载定时器
+     */
+    clearLoadingTimers() {
+      if (this.progressTimer) {
+        clearInterval(this.progressTimer)
+        this.progressTimer = null
+      }
+      if (this.loadingTimer) {
+        clearInterval(this.loadingTimer)
+        this.loadingTimer = null
+      }
+    },
+
+    /**
+     * 播放 AI 语音
+     */
+    playAudio() {
+      if (this.isPlaying) {
+        // 停止播放
+        if (this.audioPlayer) {
+          this.audioPlayer.stop()
+        }
+        this.isPlaying = false
+        return
+      }
+
+      if (!this.resultData.audioClip) {
+        console.warn('[LinguaLens] 无可用音频')
+        return
+      }
+
+      const self = this
+      this.audioPlayer = audio.createPlayer({
+        src: this.resultData.audioClip,
+        autoplay: true,
+        onended() {
+          self.isPlaying = false
+        }
+      })
+
+      this.isPlaying = true
+    },
+
+    /**
+     * 保存图鉴到相册
+     */
+    saveToGallery() {
+      const self = this
+      vibrator.vibrate({ mode: 'short' })
+
+      file.save({
+        uri: this.resultData.redrawImageUrl,
+        success() {
+          console.log('[LinguaLens] 图片已保存到相册')
+          // 可在此添加 Toast 提示
+        },
+        fail(data, code) {
+          console.error(`[LinguaLens] 保存失败: code=${code}`)
+        }
+      })
+    },
+
+    /**
+     * 设为锁屏壁纸
+     */
+    setWallpaper() {
+      vibrator.vibrate({ mode: 'medium' })
+
+      wallpaper.set({
+        uri: this.resultData.redrawImageUrl,
+        success() {
+          console.log('[LinguaLens] 锁屏壁纸设置成功')
+        },
+        fail(data, code) {
+          console.error(`[LinguaLens] 壁纸设置失败: code=${code}`)
+        }
+      })
+    },
+
+    /**
+     * 重置到拍照界面
+     */
+    resetToCamera() {
+      this.screenState = 'camera'
+      this.resultData = {
+        objectName: '',
+        redrawImageUrl: '',
+        dialogue: '',
+        translation: '',
+        learningContent: {
+          word: '',
+          phonetic: '',
+          wordTranslation: '',
+          sentences: []
+        },
+        audioClip: ''
+      }
+      this.isPlaying = false
+      this.progressPercent = 0
+      this.currentPhotoPath = ''
+    },
+
+    /**
+     * 获取儿童版模拟演示数据
+     */
+    getKidsDemoData() {
+      return {
+        objectName: 'Little Bear 🐻',
+        redrawImageUrl: '',
+        dialogue: 'Hello! I am your fluffy little bear! Will you be my friend?',
+        translation: '你好呀！我是你的毛茸茸小熊！我们做朋友好吗？',
+        learningContent: {
+          word: 'Bear',
+          phonetic: '/ber/',
+          wordTranslation: '熊',
+          sentences: [
+            { en: 'The bear is soft and warm.', cn: '这只熊又软又温暖。' },
+            { en: 'I love my teddy bear.', cn: '我爱我的泰迪熊。' },
+            { en: 'The bear lives in the forest.', cn: '熊住在森林里。' }
+          ]
+        },
+        audioClip: ''
+      }
+    },
+
+    /**
+     * 获取青年版模拟演示数据
+     */
+    getYouthDemoData() {
+      return {
+        objectName: 'Sneakers 👟',
+        redrawImageUrl: '',
+        dialogue: 'Yo! These kicks are fire! Ready to conquer the streets?',
+        translation: '哟！这双鞋也太酷了吧！准备好征服街头了吗？',
+        learningContent: {
+          word: 'Sneakers',
+          phonetic: '/ˈsniːkərz/',
+          wordTranslation: '运动鞋',
+          sentences: [
+            { en: 'I got new sneakers for the game.', cn: '我买了双新运动鞋打球。' },
+            { en: 'These sneakers are really comfortable.', cn: '这双运动鞋超级舒服。' },
+            { en: 'White sneakers go with everything.', cn: '白色运动鞋百搭。' }
+          ]
+        },
+        audioClip: ''
+      }
+    },
+
+    /**
+     * 页面生命周期 - 页面销毁时清理资源
+     */
+    onDestroy() {
+      this.clearLoadingTimers()
+      if (this.audioPlayer) {
+        this.audioPlayer.stop()
+        this.audioPlayer = null
+      }
+      console.log('[LinguaLens] 页面已销毁，资源已清理')
+    }
+  }
+</script>
+
+<style>
+  @import './style.css';
+</style>
